@@ -1,0 +1,5 @@
+- [Discord slash command duplicates](discord-command-duplicates.md) — global command PUT never touches guild-scoped commands; stale guild commands linger and look like duplicates until cleared.
+- [Drizzle schema sync in noninteractive runs](drizzle-schema-sync.md) — unrelated interactive prompts can block schema push; preserve data with explicit additive DDL when needed.
+- [Component cooldown re-entry](component-cooldown-reexecution.md) — active button or select cooldowns must also block rerunning the parent command to prevent fresh-component bypasses.
+- [Per-command public blocks](public-blocklist-reasons.md) — a blocked ID is denied only for its selected command and that command's components.
+- [Select menus with buttons](select-menu-button-coexistence.md) — keep both components on the same command response; they are not alternatives.

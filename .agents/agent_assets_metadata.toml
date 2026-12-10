@@ -1,0 +1,80 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "bnPNjSokUlXi4qC8Px_E5"
+uri = "file://attached_assets/bot-imgs/angel_thumb.png"
+type = "image"
+title = "angel — thumb"
+
+[[outputs]]
+id = "-znt_GYvJh5mnbmJ9NwcI"
+uri = "file://attached_assets/bot-imgs/ativar_retsu_msg2.gif"
+type = "image"
+title = "ativar_retsu — msg2 img"
+
+[[outputs]]
+id = "MzrZAYl_Y9lLMQ9loUsn9"
+uri = "file://attached_assets/bot-imgs/banana_thumb.gif"
+type = "image"
+title = "banana — thumb"
+
+[[outputs]]
+id = "upsYnPllCGbNtGA6juZgu"
+uri = "file://attached_assets/bot-imgs/blazer_hunter_thumb.png"
+type = "image"
+title = "blazer_hunter — thumb"
+
+[[outputs]]
+id = "2L4jFm_M6QS65KkGTP1Dq"
+uri = "file://attached_assets/bot-imgs/creator_eyes_msg2_thumb.png"
+type = "image"
+title = "creator_eyes — msg2 thumb"
+
+[[outputs]]
+id = "NAgzjn0btPUoQ46YqF2pz"
+uri = "file://attached_assets/bot-imgs/devil_absorb_thumb.png"
+type = "image"
+title = "devil_absorb — thumb"
+
+[[outputs]]
+id = "3bvgkScUowm6cIrZXohug"
+uri = "file://attached_assets/bot-imgs/jack_head_msg2_thumb.gif"
+type = "image"
+title = "jack_head — msg2 thumb"
+
+[[outputs]]
+id = "t3caarcO7D0EfpjKxKhNZ"
+uri = "file://attached_assets/bot-imgs/rose_arena_thumb.png"
+type = "image"
+title = "rose_arena_expansion — thumb"
+
+[[outputs]]
+id = "cHNwk_y5CZE4i5L02CgD3"
+uri = "file://attached_assets/bot-imgs/string_master_img.png"
+type = "image"
+title = "string_master — img"
+
+[[outputs]]
+id = "-VIVFta5AJHLl9vn7DAAQ"
+uri = "file://attached_assets/bot-imgs/the_one_thumb.png"
+type = "image"
+title = "the_one — thumb"
+
+[[outputs]]
+id = "z7KkTBmzZRI8viM2HSiM_"
+uri = "file://attached_assets/bot-imgs/ultra_devil_thumb.png"
+type = "image"
+title = "ultra_devil — thumb"
+
+[[outputs]]
+id = "jp1cQZwZymQ4jpqJv5JUR"
+uri = "file://attached_assets/bot-imgs/the_one_img.gif"
+type = "image"
+title = "the_one — img (gif grande)"
+
+[[outputs]]
+id = "Yw2qTqBlvKODsqWPLUb-x"
+uri = "file://attached_assets/converted.gif"
+type = "image"
+title = "Imagem convertida"

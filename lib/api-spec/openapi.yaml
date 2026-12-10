@@ -1,0 +1,1221 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Discord Bot Dashboard API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: bot
+    description: Discord bot control
+  - name: commands
+    description: Slash commands management
+  - name: guilds
+    description: Discord guilds/servers
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /bot/status:
+    get:
+      operationId: getBotStatus
+      tags: [bot]
+      summary: Get bot status and info
+      responses:
+        "200":
+          description: Bot status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /bot/start:
+    post:
+      operationId: startBot
+      tags: [bot]
+      summary: Start the Discord bot
+      responses:
+        "200":
+          description: Bot started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /bot/stop:
+    post:
+      operationId: stopBot
+      tags: [bot]
+      summary: Stop the Discord bot
+      responses:
+        "200":
+          description: Bot stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /bot/logs:
+    get:
+      operationId: getBotLogs
+      tags: [bot]
+      summary: Get recent bot event logs
+      responses:
+        "200":
+          description: List of log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LogEntry"
+
+  /bot/commands:
+    get:
+      operationId: getCommands
+      tags: [commands]
+      summary: List all slash commands
+      responses:
+        "200":
+          description: List of commands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SlashCommand"
+    post:
+      operationId: createCommand
+      tags: [commands]
+      summary: Create a new slash command
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandInput"
+      responses:
+        "201":
+          description: Command created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlashCommand"
+
+  /bot/commands/{id}:
+    patch:
+      operationId: updateCommand
+      tags: [commands]
+      summary: Update an existing slash command
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandUpdate"
+      responses:
+        "200":
+          description: Command updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlashCommand"
+    delete:
+      operationId: deleteCommand
+      tags: [commands]
+      summary: Delete a slash command
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Command deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /bot/commands/register:
+    post:
+      operationId: registerCommands
+      tags: [commands]
+      summary: Register/sync all slash commands to Discord
+      responses:
+        "200":
+          description: Commands registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /bot/guilds:
+    get:
+      operationId: getGuilds
+      tags: [guilds]
+      summary: List all guilds the bot is in
+      responses:
+        "200":
+          description: List of guilds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guild"
+
+  /bot/commands/{commandId}/blocklist:
+    get:
+      operationId: getCommandBlocklist
+      tags: [commands]
+      summary: List users blocked from one command
+      parameters:
+        - name: commandId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Command-scoped blocklist entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommandBlocklistEntry"
+    post:
+      operationId: addCommandBlock
+      tags: [commands]
+      summary: Block a Discord user from one command with a public reason
+      parameters:
+        - name: commandId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandBlocklistInput"
+      responses:
+        "201":
+          description: User added to this command's blocklist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandBlocklistEntry"
+
+  /bot/commands/{commandId}/blocklist/{userId}:
+    delete:
+      operationId: removeCommandBlock
+      tags: [commands]
+      summary: Remove a Discord user's block from one command
+      parameters:
+        - name: commandId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{17,20}$'
+      responses:
+        "200":
+          description: Blocklist entry removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    BotStatus:
+      type: object
+      properties:
+        online:
+          type: boolean
+        username:
+          type: ["string", "null"]
+        discriminator:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        guildCount:
+          type: integer
+        userCount:
+          type: integer
+        uptime:
+          type: ["integer", "null"]
+        ping:
+          type: ["integer", "null"]
+        startedAt:
+          type: ["string", "null"]
+      required:
+        - online
+        - guildCount
+        - userCount
+
+    ActionResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    LogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+        level:
+          type: string
+        message:
+          type: string
+        details:
+          type: ["string", "null"]
+      required:
+        - id
+        - timestamp
+        - level
+        - message
+
+    CommandButton:
+      type: object
+      properties:
+        id:
+          type: integer
+        messageIndex:
+          type: integer
+          description: "0=main reply, 1=msg2, 2=msg3"
+        sortOrder:
+          type: integer
+        label:
+          type: string
+        style:
+          type: string
+          enum: [primary, secondary, success, danger]
+        customId:
+          type: string
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: ["string", "null"]
+        embedTitle:
+          type: ["string", "null"]
+        embedDescription:
+          type: ["string", "null"]
+        embedColor:
+          type: ["string", "null"]
+        embedImageUrl:
+          type: ["string", "null"]
+        embedThumbnailUrl:
+          type: ["string", "null"]
+        ephemeral:
+          type: boolean
+        cooldownSeconds:
+          type: integer
+      required:
+        - id
+        - messageIndex
+        - sortOrder
+        - label
+        - style
+        - customId
+        - replyType
+        - ephemeral
+        - cooldownSeconds
+
+    CommandButtonInput:
+      type: object
+      properties:
+        messageIndex:
+          type: integer
+        sortOrder:
+          type: integer
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        style:
+          type: string
+          enum: [primary, secondary, success, danger]
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: string
+        embedTitle:
+          type: string
+        embedDescription:
+          type: string
+        embedColor:
+          type: string
+        embedImageUrl:
+          type: string
+        embedThumbnailUrl:
+          type: string
+        ephemeral:
+          type: boolean
+        cooldownSeconds:
+          type: integer
+          minimum: 0
+      required:
+        - messageIndex
+        - label
+        - replyType
+
+    SlashCommand:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        prerequisiteCommandName:
+          type: ["string", "null"]
+          description: "Command that must have been executed by the user within the last hour"
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: ["string", "null"]
+        embedTitle:
+          type: ["string", "null"]
+        embedDescription:
+          type: ["string", "null"]
+        embedColor:
+          type: ["string", "null"]
+        embedImageUrl:
+          type: ["string", "null"]
+        embedThumbnailUrl:
+          type: ["string", "null"]
+        cooldownSeconds:
+          type: integer
+        msg2Text:
+          type: ["string", "null"]
+        msg2DelaySeconds:
+          type: integer
+        msg2ReplyType:
+          type: ["string", "null"]
+          enum: [text, embed, null]
+        msg2EmbedTitle:
+          type: ["string", "null"]
+        msg2EmbedDescription:
+          type: ["string", "null"]
+        msg2EmbedColor:
+          type: ["string", "null"]
+        msg2EmbedImageUrl:
+          type: ["string", "null"]
+        msg2EmbedThumbnailUrl:
+          type: ["string", "null"]
+        msg3Text:
+          type: ["string", "null"]
+        msg3DelaySeconds:
+          type: integer
+        msg3ReplyType:
+          type: ["string", "null"]
+          enum: [text, embed, null]
+        msg3EmbedTitle:
+          type: ["string", "null"]
+        msg3EmbedDescription:
+          type: ["string", "null"]
+        msg3EmbedColor:
+          type: ["string", "null"]
+        msg3EmbedImageUrl:
+          type: ["string", "null"]
+        msg3EmbedThumbnailUrl:
+          type: ["string", "null"]
+        altText:
+          type: ["string", "null"]
+          description: "Alternative text sent instead of the main reply (sequence-only, probability-based)"
+        altReplyType:
+          type: ["string", "null"]
+          enum: [text, embed, null]
+        altEmbedTitle:
+          type: ["string", "null"]
+        altEmbedDescription:
+          type: ["string", "null"]
+        altEmbedColor:
+          type: ["string", "null"]
+        altEmbedImageUrl:
+          type: ["string", "null"]
+        altEmbedThumbnailUrl:
+          type: ["string", "null"]
+        altProbability:
+          type: integer
+          description: "Chance (0–100%) the alt text fires instead of the original"
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandButton"
+        selectMenus:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandSelectMenu"
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandSlashOption"
+      required:
+        - id
+        - name
+        - description
+        - replyType
+        - cooldownSeconds
+        - altProbability
+        - buttons
+        - selectMenus
+
+    CommandSlashChoice:
+      type: object
+      properties:
+        id:
+          type: integer
+        sortOrder:
+          type: integer
+        name:
+          type: string
+        value:
+          type: string
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: ["string", "null"]
+        embedTitle:
+          type: ["string", "null"]
+        embedDescription:
+          type: ["string", "null"]
+        embedColor:
+          type: ["string", "null"]
+        embedImageUrl:
+          type: ["string", "null"]
+        embedThumbnailUrl:
+          type: ["string", "null"]
+        ephemeral:
+          type: boolean
+        cooldownSeconds:
+          type: integer
+        allowSequence:
+          type: boolean
+        msg2Text:
+          type: ["string", "null"]
+        msg2DelaySeconds:
+          type: integer
+        msg2ReplyType:
+          type: ["string", "null"]
+          enum: [text, embed, null]
+        msg2EmbedTitle:
+          type: ["string", "null"]
+        msg2EmbedDescription:
+          type: ["string", "null"]
+        msg2EmbedColor:
+          type: ["string", "null"]
+        msg2EmbedImageUrl:
+          type: ["string", "null"]
+        msg2EmbedThumbnailUrl:
+          type: ["string", "null"]
+        msg3Text:
+          type: ["string", "null"]
+        msg3DelaySeconds:
+          type: integer
+        msg3ReplyType:
+          type: ["string", "null"]
+          enum: [text, embed, null]
+        msg3EmbedTitle:
+          type: ["string", "null"]
+        msg3EmbedDescription:
+          type: ["string", "null"]
+        msg3EmbedColor:
+          type: ["string", "null"]
+        msg3EmbedImageUrl:
+          type: ["string", "null"]
+        msg3EmbedThumbnailUrl:
+          type: ["string", "null"]
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandButton"
+      required:
+        - id
+        - sortOrder
+        - name
+        - value
+        - replyType
+        - ephemeral
+        - cooldownSeconds
+        - buttons
+
+    CommandSlashOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        sortOrder:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+        required:
+          type: boolean
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: ["string", "null"]
+        embedTitle:
+          type: ["string", "null"]
+        embedDescription:
+          type: ["string", "null"]
+        embedColor:
+          type: ["string", "null"]
+        embedImageUrl:
+          type: ["string", "null"]
+        embedThumbnailUrl:
+          type: ["string", "null"]
+        ephemeral:
+          type: boolean
+        cooldownSeconds:
+          type: integer
+        allowSequence:
+          type: boolean
+        msg2Text:
+          type: ["string", "null"]
+        msg2DelaySeconds:
+          type: integer
+        msg2ReplyType:
+          type: ["string", "null"]
+          enum: [text, embed, null]
+        msg2EmbedTitle:
+          type: ["string", "null"]
+        msg2EmbedDescription:
+          type: ["string", "null"]
+        msg2EmbedColor:
+          type: ["string", "null"]
+        msg2EmbedImageUrl:
+          type: ["string", "null"]
+        msg2EmbedThumbnailUrl:
+          type: ["string", "null"]
+        msg3Text:
+          type: ["string", "null"]
+        msg3DelaySeconds:
+          type: integer
+        msg3ReplyType:
+          type: ["string", "null"]
+          enum: [text, embed, null]
+        msg3EmbedTitle:
+          type: ["string", "null"]
+        msg3EmbedDescription:
+          type: ["string", "null"]
+        msg3EmbedColor:
+          type: ["string", "null"]
+        msg3EmbedImageUrl:
+          type: ["string", "null"]
+        msg3EmbedThumbnailUrl:
+          type: ["string", "null"]
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandSlashChoice"
+      required:
+        - id
+        - sortOrder
+        - name
+        - description
+        - type
+        - required
+        - replyType
+        - ephemeral
+        - cooldownSeconds
+        - choices
+
+    CommandSelectOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        sortOrder:
+          type: integer
+        label:
+          type: string
+        description:
+          type: ["string", "null"]
+        emoji:
+          type: ["string", "null"]
+        value:
+          type: string
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: ["string", "null"]
+        embedTitle:
+          type: ["string", "null"]
+        embedDescription:
+          type: ["string", "null"]
+        embedColor:
+          type: ["string", "null"]
+        embedImageUrl:
+          type: ["string", "null"]
+        embedThumbnailUrl:
+          type: ["string", "null"]
+        ephemeral:
+          type: boolean
+        cooldownSeconds:
+          type: integer
+      required:
+        - id
+        - sortOrder
+        - label
+        - value
+        - replyType
+        - ephemeral
+        - cooldownSeconds
+
+    CommandSelectMenu:
+      type: object
+      properties:
+        id:
+          type: integer
+        messageIndex:
+          type: integer
+          description: "0=main reply, 1=msg2, 2=msg3"
+        placeholder:
+          type: ["string", "null"]
+        customId:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandSelectOption"
+      required:
+        - id
+        - messageIndex
+        - customId
+        - options
+
+    CommandSelectOptionInput:
+      type: object
+      properties:
+        sortOrder:
+          type: integer
+        label:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 100
+        emoji:
+          type: string
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: string
+        embedTitle:
+          type: string
+        embedDescription:
+          type: string
+        embedColor:
+          type: string
+        embedImageUrl:
+          type: string
+        embedThumbnailUrl:
+          type: string
+        ephemeral:
+          type: boolean
+        cooldownSeconds:
+          type: integer
+          minimum: 0
+      required:
+        - label
+        - replyType
+
+    CommandSelectMenuInput:
+      type: object
+      properties:
+        messageIndex:
+          type: integer
+        placeholder:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandSelectOptionInput"
+      required:
+        - messageIndex
+        - options
+
+    CommandSlashChoiceInput:
+      type: object
+      properties:
+        sortOrder:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        value:
+          type: string
+          minLength: 1
+          maxLength: 100
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: string
+        embedTitle:
+          type: string
+        embedDescription:
+          type: string
+        embedColor:
+          type: string
+        embedImageUrl:
+          type: string
+        embedThumbnailUrl:
+          type: string
+        ephemeral:
+          type: boolean
+        cooldownSeconds:
+          type: integer
+          minimum: 0
+        allowSequence:
+          type: boolean
+        msg2Text:
+          type: string
+        msg2DelaySeconds:
+          type: integer
+          minimum: 0
+        msg2ReplyType:
+          type: string
+          enum: [text, embed]
+        msg2EmbedTitle:
+          type: string
+        msg2EmbedDescription:
+          type: string
+        msg2EmbedColor:
+          type: string
+        msg2EmbedImageUrl:
+          type: string
+        msg2EmbedThumbnailUrl:
+          type: string
+        msg3Text:
+          type: string
+        msg3DelaySeconds:
+          type: integer
+          minimum: 0
+        msg3ReplyType:
+          type: string
+          enum: [text, embed]
+        msg3EmbedTitle:
+          type: string
+        msg3EmbedDescription:
+          type: string
+        msg3EmbedColor:
+          type: string
+        msg3EmbedImageUrl:
+          type: string
+        msg3EmbedThumbnailUrl:
+          type: string
+        buttons:
+          type: array
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/CommandButtonInput"
+      required:
+        - name
+        - value
+
+    CommandSlashOptionInput:
+      type: object
+      properties:
+        sortOrder:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: "^[a-z0-9_-]+$"
+        description:
+          type: string
+          minLength: 1
+        prerequisiteCommandName:
+          type: string
+          description: "Optional command that must have been executed by the user within the last hour"
+          maxLength: 100
+        type:
+          type: string
+          enum: [string, user]
+        required:
+          type: boolean
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: string
+        embedTitle:
+          type: string
+        embedDescription:
+          type: string
+        embedColor:
+          type: string
+        embedImageUrl:
+          type: string
+        embedThumbnailUrl:
+          type: string
+        ephemeral:
+          type: boolean
+        cooldownSeconds:
+          type: integer
+          minimum: 0
+        allowSequence:
+          type: boolean
+        msg2Text:
+          type: string
+        msg2DelaySeconds:
+          type: integer
+          minimum: 0
+        msg2ReplyType:
+          type: string
+          enum: [text, embed]
+        msg2EmbedTitle:
+          type: string
+        msg2EmbedDescription:
+          type: string
+        msg2EmbedColor:
+          type: string
+        msg2EmbedImageUrl:
+          type: string
+        msg2EmbedThumbnailUrl:
+          type: string
+        msg3Text:
+          type: string
+        msg3DelaySeconds:
+          type: integer
+          minimum: 0
+        msg3ReplyType:
+          type: string
+          enum: [text, embed]
+        msg3EmbedTitle:
+          type: string
+        msg3EmbedDescription:
+          type: string
+        msg3EmbedColor:
+          type: string
+        msg3EmbedImageUrl:
+          type: string
+        msg3EmbedThumbnailUrl:
+          type: string
+        choices:
+          type: array
+          maxItems: 25
+          items:
+            $ref: "#/components/schemas/CommandSlashChoiceInput"
+      required:
+        - name
+        - description
+        - type
+        - required
+        - replyType
+        - ephemeral
+        - choices
+
+    CommandInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        prerequisiteCommandName:
+          type: string
+          description: "Optional command that must have been executed by the user within the last hour"
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: string
+        embedTitle:
+          type: string
+        embedDescription:
+          type: string
+        embedColor:
+          type: string
+        embedImageUrl:
+          type: string
+        embedThumbnailUrl:
+          type: string
+        cooldownSeconds:
+          type: integer
+          minimum: 0
+        msg2Text:
+          type: string
+        msg2DelaySeconds:
+          type: integer
+          minimum: 0
+        msg2ReplyType:
+          type: string
+          enum: [text, embed]
+        msg2EmbedTitle:
+          type: string
+        msg2EmbedDescription:
+          type: string
+        msg2EmbedColor:
+          type: string
+        msg2EmbedImageUrl:
+          type: string
+        msg2EmbedThumbnailUrl:
+          type: string
+        msg3Text:
+          type: string
+        msg3DelaySeconds:
+          type: integer
+          minimum: 0
+        msg3ReplyType:
+          type: string
+          enum: [text, embed]
+        msg3EmbedTitle:
+          type: string
+        msg3EmbedDescription:
+          type: string
+        msg3EmbedColor:
+          type: string
+        msg3EmbedImageUrl:
+          type: string
+        msg3EmbedThumbnailUrl:
+          type: string
+        altText:
+          type: string
+        altReplyType:
+          type: string
+          enum: [text, embed]
+        altEmbedTitle:
+          type: string
+        altEmbedDescription:
+          type: string
+        altEmbedColor:
+          type: string
+        altEmbedImageUrl:
+          type: string
+        altEmbedThumbnailUrl:
+          type: string
+        altProbability:
+          type: integer
+          minimum: 0
+          maximum: 100
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandButtonInput"
+        selectMenus:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandSelectMenuInput"
+        options:
+          type: array
+          maxItems: 25
+          items:
+            $ref: "#/components/schemas/CommandSlashOptionInput"
+      required:
+        - name
+        - description
+        - replyType
+        - cooldownSeconds
+
+    CommandUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        replyType:
+          type: string
+          enum: [text, embed]
+        replyText:
+          type: string
+        embedTitle:
+          type: string
+        embedDescription:
+          type: string
+        embedColor:
+          type: string
+        embedImageUrl:
+          type: string
+        embedThumbnailUrl:
+          type: string
+        cooldownSeconds:
+          type: integer
+          minimum: 0
+        msg2Text:
+          type: string
+        msg2DelaySeconds:
+          type: integer
+          minimum: 0
+        msg2ReplyType:
+          type: string
+          enum: [text, embed]
+        msg2EmbedTitle:
+          type: string
+        msg2EmbedDescription:
+          type: string
+        msg2EmbedColor:
+          type: string
+        msg2EmbedImageUrl:
+          type: string
+        msg2EmbedThumbnailUrl:
+          type: string
+        msg3Text:
+          type: string
+        msg3DelaySeconds:
+          type: integer
+          minimum: 0
+        msg3ReplyType:
+          type: string
+          enum: [text, embed]
+        msg3EmbedTitle:
+          type: string
+        msg3EmbedDescription:
+          type: string
+        msg3EmbedColor:
+          type: string
+        msg3EmbedImageUrl:
+          type: string
+        msg3EmbedThumbnailUrl:
+          type: string
+        altText:
+          type: string
+        altReplyType:
+          type: string
+          enum: [text, embed]
+        altEmbedTitle:
+          type: string
+        altEmbedDescription:
+          type: string
+        altEmbedColor:
+          type: string
+        altEmbedImageUrl:
+          type: string
+        altEmbedThumbnailUrl:
+          type: string
+        altProbability:
+          type: integer
+          minimum: 0
+          maximum: 100
+        buttons:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandButtonInput"
+        selectMenus:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommandSelectMenuInput"
+        options:
+          type: array
+          maxItems: 25
+          items:
+            $ref: "#/components/schemas/CommandSlashOptionInput"
+
+    Guild:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        memberCount:
+          type: integer
+        iconUrl:
+          type: ["string", "null"]
+      required:
+        - id
+        - name
+        - memberCount
+
+    CommandBlocklistEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        commandId:
+          type: integer
+        userId:
+          type: string
+          pattern: '^\d{17,20}$'
+        reason:
+          type: string
+          maxLength: 500
+        createdAt:
+          type: string
+      required:
+        - id
+        - commandId
+        - userId
+        - reason
+        - createdAt
+
+    CommandBlocklistInput:
+      type: object
+      properties:
+        userId:
+          type: string
+          pattern: '^\d{17,20}$'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+        - userId
+        - reason
