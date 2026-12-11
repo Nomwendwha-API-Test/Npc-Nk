@@ -46,6 +46,12 @@ export default defineConfig({
     strictPort: !!rawPort,
     host: "0.0.0.0",
     allowedHosts: true,
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:3001",
+        changeOrigin: true,
+      },
+    },
     headers: {
       "Content-Security-Policy": "frame-ancestors *",
       "Cache-Control": "no-store",

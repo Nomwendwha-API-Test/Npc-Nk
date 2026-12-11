@@ -47,9 +47,11 @@ export default function Whitelist() {
     queryFn: async () => {
       const res = await fetch(API("bot/whitelist"));
       if (!res.ok) throw new Error("Erro ao carregar whitelist");
-      return res.json();
+      const data: unknown = await res.json();
+      return Array.isArray(data) ? data : [];
     },
   });
+  const safeEntries = Array.isArray(entries) ? entries : [];
 
   const addMutation = useMutation({
     mutationFn: async ({ userId, note }: { userId: string; note: string }) => {
@@ -115,16 +117,16 @@ export default function Whitelist() {
           </p>
         </div>
         <div className="ml-auto">
-          {entries.length > 0 && (
+          {safeEntries.length > 0 && (
             <span className="text-xs font-mono bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full">
-              {entries.length} liberado{entries.length > 1 ? "s" : ""}
+              {safeEntries.length} liberado{safeEntries.length > 1 ? "s" : ""}
             </span>
           )}
         </div>
       </div>
 
       {/* Info banner */}
-      {entries.length === 0 && !isLoading && (
+      {safeEntries.length === 0 && !isLoading && (
         <div className="flex items-start gap-3 px-4 py-3 rounded-lg border border-amber-500/30 bg-amber-500/5 text-amber-400 text-sm">
           <Info size={15} className="mt-0.5 shrink-0" />
           <span>
@@ -180,14 +182,14 @@ export default function Whitelist() {
       {/* List */}
       {isLoading ? (
         <div className="text-center text-muted-foreground py-16 text-sm">Carregando...</div>
-      ) : entries.length === 0 ? (
+      ) : safeEntries.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground gap-3">
           <ShieldCheck size={36} className="opacity-20" />
           <p className="text-sm">Nenhum usuário na whitelist ainda.</p>
         </div>
       ) : (
         <div className="space-y-2">
-          {entries.map((entry) => (
+          {safeEntries.map((entry) => (
             <div
               key={entry.id}
               className="flex items-center gap-4 px-4 py-3 rounded-lg border border-border bg-card hover:bg-card/80 transition-colors"

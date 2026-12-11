@@ -1450,6 +1450,7 @@ export default function Commands() {
   const { data: commands, isLoading } = useGetCommands({
     query: { queryKey: getGetCommandsQueryKey() },
   });
+  const safeCommands = Array.isArray(commands) ? commands : [];
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: getGetCommandsQueryKey() });
 
@@ -1494,7 +1495,10 @@ export default function Commands() {
     const hasSeq = !!(cmd.msg2Text || cmd.msg3Text);
     setShowSeqSection(hasSeq);
 
-    const existingButtons: ButtonFormState[] = (cmd.buttons ?? []).map((btn: CommandButton) => ({
+    const commandButtons = Array.isArray(cmd.buttons) ? cmd.buttons : [];
+    const commandSelectMenus = Array.isArray(cmd.selectMenus) ? cmd.selectMenus : [];
+    const commandOptions = Array.isArray(cmd.options) ? cmd.options : [];
+    const existingButtons: ButtonFormState[] = commandButtons.map((btn: CommandButton) => ({
       messageIndex: btn.messageIndex,
       sortOrder: btn.sortOrder,
       label: btn.label,
@@ -1510,10 +1514,10 @@ export default function Commands() {
       cooldownSeconds: String(btn.cooldownSeconds ?? 0),
     }));
 
-    const existingSelectMenus: SelectMenuFormState[] = (cmd.selectMenus ?? []).map((menu: CommandSelectMenu) => ({
+    const existingSelectMenus: SelectMenuFormState[] = commandSelectMenus.map((menu: CommandSelectMenu) => ({
       messageIndex: menu.messageIndex,
       placeholder: menu.placeholder ?? "",
-      options: (menu.options ?? []).map((opt: CommandSelectOption) => ({
+      options: (Array.isArray(menu.options) ? menu.options : []).map((opt: CommandSelectOption) => ({
         sortOrder: opt.sortOrder,
         label: opt.label,
         description: opt.description ?? "",
@@ -1530,7 +1534,7 @@ export default function Commands() {
       })),
     }));
 
-    const existingSlashOptions: SlashOptionFormState[] = (cmd.options ?? []).map((option: CommandSlashOption) => ({
+    const existingSlashOptions: SlashOptionFormState[] = commandOptions.map((option: CommandSlashOption) => ({
       sortOrder: option.sortOrder,
       name: option.name,
       description: option.description,
@@ -1566,7 +1570,7 @@ export default function Commands() {
         embedImageUrl: option.msg3EmbedImageUrl ?? "",
         embedThumbnailUrl: option.msg3EmbedThumbnailUrl ?? "",
       },
-      choices: (option.choices ?? []).map((choice) => ({
+      choices: (Array.isArray(option.choices) ? option.choices : []).map((choice) => ({
         sortOrder: choice.sortOrder,
         name: choice.name,
         value: choice.value,
@@ -1600,7 +1604,7 @@ export default function Commands() {
           embedImageUrl: choice.msg3EmbedImageUrl ?? "",
           embedThumbnailUrl: choice.msg3EmbedThumbnailUrl ?? "",
         },
-        buttons: (choice.buttons ?? []).map((button) => ({
+        buttons: (Array.isArray(choice.buttons) ? choice.buttons : []).map((button) => ({
           messageIndex: 0,
           sortOrder: button.sortOrder,
           label: button.label,
@@ -2085,11 +2089,14 @@ export default function Commands() {
             </Card>
           ))}
         </div>
-      ) : commands && commands.length > 0 ? (
+      ) : safeCommands.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {commands.map((cmd) => {
+          {safeCommands.map((cmd) => {
             const seqCount = countSequentialMessages(cmd);
-            const btnCount = (cmd.buttons ?? []).length;
+            const commandButtons = Array.isArray(cmd.buttons) ? cmd.buttons : [];
+            const commandSelectMenus = Array.isArray(cmd.selectMenus) ? cmd.selectMenus : [];
+            const commandOptions = Array.isArray(cmd.options) ? cmd.options : [];
+            const btnCount = commandButtons.length;
             return (
               <Card key={cmd.id} className="p-5 flex flex-col border-muted hover:border-primary/50 transition-colors bg-card/40">
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -2122,16 +2129,19 @@ export default function Commands() {
                       <MousePointerClick size={12} />{btnCount} botão{btnCount > 1 ? "ões" : ""}
                     </Badge>
                   )}
-                  {(cmd.selectMenus ?? []).length > 0 && (
+                  {commandSelectMenus.length > 0 && (
                     <Badge variant="outline" className="gap-1 border-sky-500/40 text-sky-400">
                       <List size={12} />
-                      {(cmd.selectMenus ?? []).reduce((acc, m) => acc + (m.options?.length ?? 0), 0)} opções
+                      {commandSelectMenus.reduce(
+                        (acc, menu) => acc + (Array.isArray(menu.options) ? menu.options.length : 0),
+                        0,
+                      )} opções
                     </Badge>
                   )}
-                  {(cmd.options ?? []).length > 0 && (
+                  {commandOptions.length > 0 && (
                     <Badge variant="outline" className="gap-1 border-violet-500/40 text-violet-400">
                       <List size={12} />
-                      {(cmd.options ?? []).length} escolha{(cmd.options ?? []).length > 1 ? "s" : ""} antes
+                      {commandOptions.length} escolha{commandOptions.length > 1 ? "s" : ""} antes
                     </Badge>
                   )}
                   {(cmd.altProbability ?? 0) > 0 && (

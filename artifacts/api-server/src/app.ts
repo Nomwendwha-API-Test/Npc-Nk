@@ -1,4 +1,7 @@
 import express, { type Express } from "express";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
@@ -30,5 +33,24 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+
+const dashboardDist = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../dashboard/dist/public",
+);
+
+if (existsSync(dashboardDist)) {
+  app.use(express.static(dashboardDist));
+  app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path.startsWith("/api")) {
+      next();
+      return;
+    }
+
+    res.sendFile(path.join(dashboardDist, "index.html"), (error) => {
+      if (error) next(error);
+    });
+  });
+}
 
 export default app;

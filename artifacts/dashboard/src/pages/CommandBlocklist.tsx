@@ -36,6 +36,7 @@ export default function CommandBlocklist({ commandId, commandName }: CommandBloc
   const [confirmRemove, setConfirmRemove] = useState<CommandBlocklistEntry | null>(null);
 
   const { data: entries = [], isLoading, isError } = useGetCommandBlocklist(commandId);
+  const safeEntries = Array.isArray(entries) ? entries : [];
 
   const addMutation = useAddCommandBlock({
     mutation: {
@@ -91,7 +92,7 @@ export default function CommandBlocklist({ commandId, commandName }: CommandBloc
           </p>
         </div>
         <span className="shrink-0 rounded-full border border-red-500/20 bg-red-500/10 px-2 py-0.5 text-xs text-red-300">
-          {entries.length}
+          {safeEntries.length}
         </span>
       </div>
 
@@ -135,15 +136,15 @@ export default function CommandBlocklist({ commandId, commandName }: CommandBloc
         </Alert>
       )}
 
-      {!isLoading && !isError && entries.length === 0 && (
+      {!isLoading && !isError && safeEntries.length === 0 && (
         <p className="rounded-md border border-dashed border-border/70 py-3 text-center text-xs text-muted-foreground">
           Ninguém está bloqueado neste comando.
         </p>
       )}
 
-      {entries.length > 0 && (
+      {safeEntries.length > 0 && (
         <ul className="max-h-44 space-y-2 overflow-y-auto pr-1">
-          {entries.map((entry) => (
+          {safeEntries.map((entry) => (
             <li key={entry.id} className="flex items-start gap-2 rounded-md border border-border/60 bg-background/50 p-2">
               <div className="min-w-0 flex-1">
                 <p className="break-all font-mono text-xs">{entry.userId}</p>

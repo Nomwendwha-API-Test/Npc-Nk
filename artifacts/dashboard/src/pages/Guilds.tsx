@@ -14,6 +14,8 @@ export default function Guilds() {
     }
   });
 
+  const safeGuilds = Array.isArray(guilds) ? guilds : [];
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <header className="flex flex-col gap-1">
@@ -33,9 +35,9 @@ export default function Guilds() {
             </Card>
           ))}
         </div>
-      ) : guilds && guilds.length > 0 ? (
+      ) : safeGuilds.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {guilds.map((guild) => (
+          {safeGuilds.map((guild) => (
             <Card key={guild.id} className="p-4 flex items-center gap-4 border-muted hover:bg-card/80 transition-colors bg-card/40">
               <Avatar className="w-12 h-12 border border-border bg-background">
                 {guild.iconUrl ? (

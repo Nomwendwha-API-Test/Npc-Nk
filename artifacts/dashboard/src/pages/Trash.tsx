@@ -39,9 +39,11 @@ export default function Trash() {
     queryFn: async () => {
       const res = await fetch(API("bot/commands/trash"));
       if (!res.ok) throw new Error("Erro ao carregar lixeira");
-      return res.json();
+      const data: unknown = await res.json();
+      return Array.isArray(data) ? data : [];
     },
   });
+  const safeEntries = Array.isArray(entries) ? entries : [];
 
   const restoreMutation = useMutation({
     mutationFn: async (entry: DeletedCommand) => {
@@ -89,24 +91,25 @@ export default function Trash() {
             Comandos deletados — restaure ou remova permanentemente.
           </p>
         </div>
-        {entries.length > 0 && (
+        {safeEntries.length > 0 && (
           <span className="ml-auto text-xs font-mono bg-zinc-500/10 border border-zinc-500/20 text-zinc-400 px-2.5 py-1 rounded-full">
-            {entries.length} {entries.length === 1 ? "item" : "itens"}
+            {safeEntries.length} {safeEntries.length === 1 ? "item" : "itens"}
           </span>
         )}
       </div>
 
       {isLoading ? (
         <div className="text-center text-muted-foreground py-16 text-sm">Carregando...</div>
-      ) : entries.length === 0 ? (
+      ) : safeEntries.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center text-muted-foreground gap-3">
           <Trash2 size={36} className="opacity-20" />
           <p className="text-sm">Lixeira vazia.</p>
         </div>
       ) : (
         <div className="space-y-2">
-          {entries.map((entry) => {
+          {safeEntries.map((entry) => {
             const cmd = entry.command_data;
+            const buttons = Array.isArray(cmd.buttons) ? cmd.buttons : [];
             return (
               <div
                 key={entry.id}
@@ -121,9 +124,9 @@ export default function Trash() {
                     <Badge variant="outline" className="text-xs border-zinc-700 text-zinc-400">
                       {cmd.replyType === "embed" ? "Embed" : "Texto"}
                     </Badge>
-                    {cmd.buttons?.length > 0 && (
+                    {buttons.length > 0 && (
                       <Badge variant="outline" className="text-xs border-zinc-700 text-zinc-400">
-                        {cmd.buttons.length} botão{cmd.buttons.length > 1 ? "ões" : ""}
+                        {buttons.length} botão{buttons.length > 1 ? "ões" : ""}
                       </Badge>
                     )}
                   </div>

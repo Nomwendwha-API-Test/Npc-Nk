@@ -42,6 +42,8 @@ export default function Dashboard() {
     }
   });
 
+  const safeLogs = Array.isArray(logs) ? logs : [];
+
   const startMutation = useStartBot({
     mutation: {
       onSuccess: (res) => {
@@ -166,8 +168,8 @@ export default function Dashboard() {
         <div className="p-4 font-mono text-sm max-h-[500px] overflow-y-auto flex flex-col gap-1">
           {logsLoading ? (
              Array.from({length: 5}).map((_, i) => <Skeleton key={i} className="h-5 w-full bg-white/5" />)
-          ) : logs && logs.length > 0 ? (
-            logs.map((log) => {
+          ) : safeLogs.length > 0 ? (
+            safeLogs.map((log) => {
               let colorClass = "text-blue-400";
               if (log.level === "warn") colorClass = "text-yellow-400";
               if (log.level === "error") colorClass = "text-red-400";
